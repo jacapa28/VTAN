@@ -1,16 +1,22 @@
 #include "replay.h"
 
-#include <stdint.h>
+#include <assert.h>
 #include <stdio.h>
 
 int main() {
-    uint64_t window = (uint64_t)1;
-    uint64_t highest = (uint64_t)1000;
-    check_valid_packet_number(&window, (uint64_t)1003, &highest);
-    check_valid_packet_number(&window, (uint64_t)1000, &highest);
-    check_valid_packet_number(&window, (uint64_t)1004, &highest);
-    check_valid_packet_number(&window, (uint64_t)1003, &highest);
-    check_valid_packet_number(&window, (uint64_t)900, &highest);
-    printf("highest: %lld\n", highest);
-    printf("window: %lld\n", window);
+    struct replay_window rw = {0};
+    
+    assert(accept_packet_number(&rw, 1000));
+    assert(rw.highest == 1000);
+
+    assert(accept_packet_number(&rw, 1004));
+    assert(!accept_packet_number(&rw, 1000));
+    assert(rw.highest == 1004);
+
+    assert(!accept_packet_number(&rw, 940));
+    assert(accept_packet_number(&rw, 1003));
+    assert(rw.highest == 1004);
+    assert(rw.seen == 19);
+    
+    printf("all tests succeeded.\n");
 }

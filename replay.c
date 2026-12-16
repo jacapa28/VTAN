@@ -2,30 +2,30 @@
 
 #include <stdint.h>
 #include <stdio.h>
+#include <stdbool.h>
 
-void accept() {
-    printf("the packet is accepted\n");
-}
 
-void reject() {
-    printf("the packet is rejected\n");
-}
+struct replay_window {
+  uint64_t highest;
+  uint64_t seen;
+};
 
-void check_valid_packet_number(uint64_t *window, uint64_t packet, uint64_t *highest) {
-  if (packet < *highest) {
-    if (*highest - packet >= 64) {reject();}
+
+bool accept_packet_number(struct replay_window *rw, uint64_t num) {
+  if (num < rw->highest) {
+    if (rw->highest - num >= 64) {return false;}
     else {
-      if ((*window & ((uint64_t)1 << (*highest - packet))) != 0) {reject();}
+      if ((rw->seen & ((uint64_t)1 << (rw->highest - num))) != 0) {return false;}
       else { 
-        *window |= (uint64_t)1 << (*highest - packet);
-        accept();
+        rw->seen |= (uint64_t)1 << (rw->highest - num);
+        return true;
       }
     }
-  } else if (packet > *highest) {
-    if ((packet - *highest) >= 64) {*window = (uint64_t)1;}
-    else {*window = ((*window << (packet-*highest)) | (uint64_t)1);}
-    *highest = packet;
-    accept();
+  } else if (num > rw->highest) {
+    if ((num - rw->highest) >= 64) {rw->seen = (uint64_t)1;}
+    else {rw->seen = ((rw->seen << (num-rw->highest)) | (uint64_t)1);}
+    rw->highest = num;
+    return true;
   } 
-  else {reject();}
+  else {return false;}
 }
