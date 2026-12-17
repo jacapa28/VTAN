@@ -14,3 +14,14 @@ use counter 1, 2, 3... as AD to keep track of nonce
 ethernet takes packets and puts them on a network card which sends them out on a cable;
 program needs to take packets from a socket and move them to an interface it can read from.
 
+# if the vpn crashes, packets will still be traveling. they would just go unprotected
+
+# current status of replying to pings
+when i set tun0 to 10.0.0.1/24, it is the interface for packets addressed to 10.0.0.x
+so when i ping 10.0.0.3 in another terminal:
+1. my program receives a packet from ping addressed to 10.0.0.3
+2. my program swaps the addresses and now sends a request to 10.0.0.1
+3. my kernel gets the request, formulates a reply, and sends it to 10.0.0.3
+4. my program receives a reply, swaps the addresses again, and sends it to 10.0.0.3
+in the end, ping is happy because it receives a reply. didn't expect that.
+
