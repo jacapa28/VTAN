@@ -10,5 +10,7 @@ use counter 1, 2, 3... as AD to keep track of nonce
 - can check its larger than all sent packets
 - expecting 10, receives 11, but then drops 10. needs to track if recent packet numbers were ever actually received. use a fixed window to check recent numbers
 
-
+# how the base networking works
+ethernet takes packets and puts them on a network card which sends them out on a cable;
+program needs to take packets from a socket and move them to an interface it can read from.
 
