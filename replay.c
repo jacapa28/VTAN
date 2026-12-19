@@ -4,13 +4,6 @@
 #include <stdio.h>
 #include <stdbool.h>
 
-
-struct replay_window {
-  uint64_t highest;
-  uint64_t seen;
-};
-
-
 bool accept_packet_number(struct replay_window *rw, uint64_t num) {
   if (num < rw->highest) {
     if (rw->highest - num >= 64) {return false;}
