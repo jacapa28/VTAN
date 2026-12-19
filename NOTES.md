@@ -25,3 +25,10 @@ so when i ping 10.0.0.3 in another terminal:
 4. my program receives a reply, swaps the addresses again, and sends it to 10.0.0.3
 in the end, ping is happy because it receives a reply. didn't expect that.
 
+
+# new current status
+main sets up a tun, socket, local, and peer addresses
+continuously checks if new packets are trying to leave and being captured by tun, or new
+ones have come in through the socket at the local address. handles by either sending to
+peer address through socket, or by handing incoming traffic to the tun so the kernel can
+handle it. manages checking through poll.h
