@@ -1,0 +1,1 @@
+ip netns exec B ./vpn 192.168.50.1 B < test.key
